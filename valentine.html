@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine?</title>
+  <style>
+    :root {
+      --bg1: #ffe6ef;
+      --bg2: #fff7fb;
+      --card: rgba(255,255,255,0.85);
+      --text: #2b2b2b;
+      --btn: #ff4d7d;
+      --btn2: #6b6b6b;
+      --shadow: 0 12px 30px rgba(0,0,0,0.12);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      width: min(520px, 92vw);
+      padding: 18px;
+      position: relative;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+
+    .imgBox {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+
+    .imgBox img {
+      width: 100%;
+      height: 380px;   /* ← increase this */
+      object-fit: contain; /* ← IMPORTANT */
+      display: block;
+      background: white;
+    }
+
+
+    h1 {
+      font-size: 1.25rem;
+      line-height: 1.25;
+      margin: 0 0 14px;
+      text-align: center;
+      padding: 0 6px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      position: relative;
+      min-height: 52px; /* helps when buttons move */
+    }
+
+    button {
+      border: none;
+      padding: 12px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+      transition: transform .08s ease, opacity .15s ease;
+      user-select: none;
+      position: relative;
+    }
+    button:active { transform: scale(0.98); }
+
+    .primary { background: var(--btn); color: white; }
+    .secondary { background: #f0f0f0; color: #333; }
+    .danger { background: var(--btn2); color: #fff; opacity: .9; }
+
+    /* For "moving button" effect */
+    .freeMoveArea {
+      position: relative;
+      width: 100%;
+      min-height: 72px;
+    }
+    .floating {
+      position: absolute !important;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    /* Make one button smaller when needed */
+    .smallBtn {
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      opacity: 0.85;
+      text-align: center;
+    }
+
+    .invite {
+      text-align: left;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.65);
+      border: 1px dashed rgba(0,0,0,0.15);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .invite p { margin: 8px 0; }
+    .invite b { display: inline-block; min-width: 150px; }
+
+    .topBanner {
+      text-align: center;
+      font-weight: 800;
+      color: #ff2f6f;
+      margin: 0 0 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="imgBox">
+        <img id="screenImg" alt="meme/photo" />
+      </div>
+
+      <div id="topBanner" class="topBanner" style="display:none;"></div>
+      <h1 id="screenText">Loading...</h1>
+
+      <div id="buttons" class="buttons"></div>
+
+
+    </div>
+  </div>
+
+  <script>
+    /***********************
+     * 1) PUT YOUR PHOTOS HERE
+     * You can use:
+     * - local file paths (same folder): "meme1.jpg"
+     * - online image links: "https://..."
+     *
+     * If you want local images:
+     * - Put images in the same folder as this HTML
+     * - Use file names below
+     ************************/
+    const images = {
+      s1: "meme1.jpg",
+      s2: "meme2.jpg",
+      s3: "meme3.jpg",
+      s4: "meme4.jpg",
+      s5: "meme5.jpg",
+      s6: "meme6.jpg",
+      s7: "meme7.jpg",
+      s8: "meme8.jpg",
+      invite: "invite.jpg"
+    };
+
+    /***********************
+     * 2) SCREENS / STORY FLOW
+     ************************/
+    const screens = {
+      start: {
+        img: images.s1,
+        text: "the valentines is comming isn't?",
+        buttons: [
+          { label: "yuhhh?", next: "s2" }
+        ]
+      },
+
+      s2: {
+        img: images.s2,
+        text: "sooooooo?",
+        buttons: [
+          { label: "so?", next: "s3" }
+        ]
+      },
+
+      s3: {
+        img: images.s3,
+        text: "will you be my valentine?",
+        buttons: [
+          { label: "YES", next: "inviteFast", type: "yes" },
+          { label: "NO", next: "s4", type: "no" }
+        ]
+      },
+
+      s4: {
+        img: images.s4,
+        text: "wait? did I already ask you? I think no hehe...here you go....will u be my valentine?",
+        buttons: [
+          { label: "YES", next: "inviteFast", type: "yes" },
+          { label: "NO", next: "s5", type: "no" }
+        ]
+      },
+
+      s5: {
+        img: images.s5,
+        text: "whatttt?? you said yes",
+        buttons: [
+          { label: "YES", next: "s6", type: "yes" },
+          { label: "NO", next: "s6", type: "no" }
+        ]
+      },
+
+      s6: {
+        img: images.s6,
+        text: "wow choosy ka pa kung ayaw mo ko ka valentine",
+        buttons: [
+          { label: "talaga", next: "s7", type: "moveNo" },
+          { label: "sige na nga", next: "s8", type: "yes" }
+        ],
+        moveButtonLabel: "talaga"
+      },
+
+      s7: {
+        img: images.s7,
+        text: "ayaw mo talaga? huhu, di kita bati!",
+        buttons: [
+          { label: "ayaw ko", next: "s8", type: "tinyNo" },
+          { label: "joke lang gusto ko talaga", next: "s8", type: "yes" }
+        ],
+        tinyButtonLabel: "ayaw ko"
+      },
+
+      s8: {
+        img: images.s8,
+        text: "U WILL BE MY VALENTINE. U AIN'T GOT CHOICE",
+        buttons: [
+          { label: "yes", next: "inviteForced", type: "yesOnly" }
+        ]
+      },
+
+      inviteFast: {
+        img: images.invite,
+        banner: "wow, bilis mag decide ah.",
+        text: "Invitation 💌",
+        isInvite: true
+      },
+
+      inviteForced: {
+        img: images.invite,
+        banner: "hehe finally 😌",
+        text: "Invitation 💌",
+        isInvite: true
+      }
+    };
+
+    /***********************
+     * 3) INVITATION DETAILS (EDIT THIS!)
+     ************************/
+    const inviteDetails = [
+      { k: "Valentines cloths:", v: "our fav colors, or red and white" },
+      { k: "where:", v: "at sinukuan cafe" },
+      { k: "what to do:", v: "we gonna watch the sunset together, and have some foods there." },
+      { k: "what to give me:", v: "anything whehehe" }
+    ];
+
+    /***********************
+     * 4) RENDER ENGINE
+     ************************/
+    const imgEl = document.getElementById("screenImg");
+    const textEl = document.getElementById("screenText");
+    const btnWrap = document.getElementById("buttons");
+    const bannerEl = document.getElementById("topBanner");
+
+    let current = "start";
+
+    function render(screenKey) {
+      current = screenKey;
+      const s = screens[screenKey];
+
+      // image + text
+      imgEl.src = s.img || images.s1;
+      textEl.textContent = s.text || "";
+
+      // banner
+      if (s.banner) {
+        bannerEl.style.display = "block";
+        bannerEl.textContent = s.banner;
+      } else {
+        bannerEl.style.display = "none";
+        bannerEl.textContent = "";
+      }
+
+      // buttons area reset
+      btnWrap.innerHTML = "";
+
+      // Invitation screen
+      if (s.isInvite) {
+        const invite = document.createElement("div");
+        invite.className = "invite";
+        inviteDetails.forEach(item => {
+          const p = document.createElement("p");
+          p.innerHTML = `<b>${escapeHtml(item.k)}</b> ${escapeHtml(item.v)}`;
+          invite.appendChild(p);
+        });
+        btnWrap.appendChild(invite);
+
+        const againBtn = document.createElement("button");
+        againBtn.className = "secondary";
+        againBtn.textContent = "Replay";
+        againBtn.onclick = () => render("start");
+        btnWrap.appendChild(againBtn);
+
+        return;
+      }
+
+      // Normal screens
+      const buttons = s.buttons || [];
+
+      // If we need a free-move area (for moving / hiding buttons)
+      const needsFreeMove = !!s.moveButtonLabel || !!s.tinyButtonLabel;
+      let freeMoveArea = null;
+
+      if (needsFreeMove) {
+        freeMoveArea = document.createElement("div");
+        freeMoveArea.className = "freeMoveArea";
+        btnWrap.appendChild(freeMoveArea);
+      }
+
+      buttons.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.textContent = b.label;
+
+        // style type
+        if (b.type === "yes" || b.type === "yesOnly") btn.className = "primary";
+        else if (b.type === "no" || b.type === "tinyNo" || b.type === "moveNo") btn.className = "danger";
+        else btn.className = "secondary";
+
+        // Place the moving/hard-to-click buttons inside the freeMoveArea
+        const isMoveTarget = s.moveButtonLabel && b.label === s.moveButtonLabel;
+        const isTinyTarget = s.tinyButtonLabel && b.label === s.tinyButtonLabel;
+
+        if (isMoveTarget || isTinyTarget) {
+          btn.classList.add("floating");
+          (freeMoveArea || btnWrap).appendChild(btn);
+
+          // initial random position
+          moveButtonRandomly(btn, freeMoveArea);
+
+          if (isMoveTarget) {
+            // move when hovered or clicked
+            btn.addEventListener("mouseenter", () => moveButtonRandomly(btn, freeMoveArea));
+            btn.addEventListener("click", (e) => {
+              // still allow click, but make it harder by moving once too
+              moveButtonRandomly(btn, freeMoveArea);
+              goNext(b.next);
+            });
+            return;
+          }
+
+          if (isTinyTarget) {
+            btn.classList.add("smallBtn");
+            // Make it "hidden": move a bit far and only moves sometimes
+            moveButtonRandomly(btn, freeMoveArea, true);
+            btn.addEventListener("mouseenter", () => moveButtonRandomly(btn, freeMoveArea, true));
+            btn.onclick = () => goNext(b.next);
+            return;
+          }
+        } else {
+          btnWrap.appendChild(btn);
+        }
+
+        btn.onclick = () => goNext(b.next);
+      });
+    }
+
+    function goNext(nextKey) {
+      render(nextKey);
+    }
+
+    function moveButtonRandomly(btn, areaEl, extraHard=false) {
+      if (!areaEl) return;
+
+      const areaRect = areaEl.getBoundingClientRect();
+
+      // In case area is tiny, fallback values
+      const areaW = Math.max(areaRect.width, 280);
+      const areaH = Math.max(areaRect.height, 72);
+
+      // Button size estimate
+      const btnRect = btn.getBoundingClientRect();
+      const btnW = Math.max(btnRect.width, 90);
+      const btnH = Math.max(btnRect.height, 36);
+
+      // Random positions within the area
+      // extraHard = pushes it closer to edges so it's more annoying to find
+      const pad = extraHard ? 0 : 10;
+      const maxX = Math.max(pad, areaW - btnW - pad);
+      const maxY = Math.max(pad, areaH - btnH - pad);
+
+      const x = Math.floor(Math.random() * maxX);
+      const y = Math.floor(Math.random() * maxY);
+
+      btn.style.left = x + "px";
+      btn.style.top = y + "px";
+      btn.style.transform = "none";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // start
+    render("start");
+  </script>
+</body>
+</html>
